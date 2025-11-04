@@ -22,8 +22,7 @@ from django.conf.urls.static import static
 from expense_tracker.urls import urls
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('', include(urls))
+    path('', include(urls)),
 ]
 
 if settings.DEBUG:
