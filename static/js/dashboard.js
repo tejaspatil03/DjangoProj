@@ -46,6 +46,7 @@ function displayExpenses(expenses) {
     
     expenses.forEach(expense => {
         const row = document.createElement('tr');
+        const expenseId = expense._id || expense.id;
         row.innerHTML = `
             <td>${expense.date}</td>
             <td>${expense.description}</td>
@@ -53,7 +54,7 @@ function displayExpenses(expenses) {
             <td>₹${parseFloat(expense.amount).toFixed(2)}</td>
             <td>${expense.is_recurring ? '<span class="badge badge-recurring">Yes</span>' : 'No'}</td>
             <td>
-                <button class="btn-delete" onclick="deleteExpense('${expense._id}')">Delete</button>
+                <button class="btn-delete" onclick="deleteExpense('${expenseId}')">Delete</button>
             </td>
         `;
         tbody.appendChild(row);
@@ -238,18 +239,27 @@ function deleteExpense(expenseId) {
         return;
     }
     
-    fetch(`/api/expenses/delete/${expenseId}/`, {
+    fetch(`/api/expenses/delete/${encodeURIComponent(expenseId)}/`, {
         method: 'DELETE',
         headers: {
             'X-CSRFToken': csrftoken
         }
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Delete failed');
+        }
+        return response.json();
+    })
     .then(result => {
         if (result.success) {
             loadExpenses();
             loadAnalytics();
+            alert('Expense deleted successfully!');
         }
     })
-    .catch(error => console.error('Error:', error));
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to delete expense. Please try again.');
+    });
 }
